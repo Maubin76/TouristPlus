@@ -1,0 +1,8 @@
+# Fins de ligne : texte normalisé en LF dans le dépôt ; scripts aux fins de ligne imposées.
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary
+*.ttf binary
+*.zip binary

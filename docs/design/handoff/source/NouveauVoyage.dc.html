@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TouristPlus — Nouveau voyage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3F6A98}a:hover{color:#2F527A}
+button,input{font-family:inherit}
+input::placeholder{color:#6B7486}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #F4F3F0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #141B26">
+<header style="display: flex; align-items: center; gap: 8px; height: 72px; padding: 16px 12px 8px; box-sizing: border-box; flex-shrink: 0">
+<a href="Main.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #141B26">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="font-family: 'Fraunces', Georgia, serif; margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Nouveau voyage</h1>
+</header>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 8px 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="ville" style="font-size: 14px; line-height: 20px; font-weight: 600">Où allez-vous ?</label>
+<div style="position: relative">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3F6A98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 16px; top: 16px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+<input id="ville" type="text" value="Lisbonne, Portugal" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px 0 46px; border-radius: 14px; border: 1.5px solid #5784BA; background: #FFFFFF; font-size: 16px; font-weight: 600; color: #141B26; outline: none">
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="arrivee" style="font-size: 14px; line-height: 20px; font-weight: 600">Arrivée</label>
+<div style="position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 17px"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+<input id="arrivee" type="text" value="Ven. 12 mars" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 12px 0 42px; border-radius: 14px; border: 1.5px solid #E4E1DA; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #141B26; outline: none">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="depart" style="font-size: 14px; line-height: 20px; font-weight: 600">Départ</label>
+<div style="position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 14px; top: 17px"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+<input id="depart" type="text" value="Dim. 14 mars" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 12px 0 42px; border-radius: 14px; border: 1.5px solid #E4E1DA; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #141B26; outline: none">
+</div>
+</div>
+</div>
+<p style="margin: -12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3F6A98">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>3 jours, 2 nuits</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="hebergement" style="font-size: 14px; line-height: 20px; font-weight: 600">Point de départ <span style="font-weight: 500; color: #5B6577">(facultatif)</span></label>
+<div style="position: relative">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6577" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 16px; top: 16px"><path d="M3 11 12 4l9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-5h4v5"></path></svg>
+<input id="hebergement" type="text" placeholder="Adresse de l'hôtel ou du logement" style="width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px 0 46px; border-radius: 14px; border: 1.5px solid #E4E1DA; background: #FFFFFF; font-size: 15px; font-weight: 500; color: #141B26; outline: none">
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: #5B6577">Il servira de départ et d'arrivée à vos parcours sur la carte.</p>
+</div>
+</main>
+<footer style="flex-shrink: 0; padding: 12px 20px 24px">
+<a href="Frise.dc.html" style="height: 56px; border-radius: 16px; background: #3F6A98; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; text-decoration: none">C'est parti !</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

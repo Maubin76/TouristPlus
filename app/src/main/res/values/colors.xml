@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Fond de fenêtre (clair) : même « pierre » que le fond des écrans Compose. -->
+	<color name="window_background">#F4F3F0</color>
+</resources>

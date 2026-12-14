@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TouristPlus — Frise chronologique</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3F6A98}a:hover{color:#2F527A}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #F4F3F0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #141B26">
+<main style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column">
+<header style="padding: 16px 12px 0; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 4px">
+<a href="Main.dc.html" aria-label="Retour à mes voyages" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #141B26">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<div style="flex: 1"></div>
+<button aria-label="Partager le voyage" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; color: #141B26; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"></path><path d="m7 8 5-5 5 5"></path><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
+</button>
+<button aria-label="Plus d'options" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; color: #141B26; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg>
+</button>
+</div>
+<div style="padding: 0 8px; display: flex; flex-direction: column; gap: 0">
+<h1 style="font-family: 'Fraunces', Georgia, serif; margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.5px">Lisbonne</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #5B6577">Week-end · 12–14 mars 2027</p>
+</div>
+<div role="tablist" aria-label="Jours du voyage" style="padding: 0 8px; display: flex; gap: 8px">
+<button role="tab" aria-selected="false" style="flex: 1; height: 56px; border: 0; border-radius: 4px 14px 14px 4px; background: #FFFFFF; color: #141B26; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; cursor: pointer">
+<span aria-hidden="true" style="width: 10px; height: 10px; flex-shrink: 0; box-sizing: border-box; border-radius: 5px; border: 2px solid #C9C6BE; background: #F4F3F0"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #5B6577">Ven.</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 700">12 mars</span>
+</span>
+</button>
+<button role="tab" aria-selected="true" style="flex: 1; height: 56px; border: 0; border-radius: 4px 14px 14px 4px; background: #F4C430; color: #141B26; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; cursor: pointer">
+<span aria-hidden="true" style="width: 10px; height: 10px; flex-shrink: 0; box-sizing: border-box; border-radius: 5px; border: 2px solid #B8921A; background: #F4F3F0"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #3D3510">Sam.</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 700">13 mars</span>
+</span>
+</button>
+<button role="tab" aria-selected="false" style="flex: 1; height: 56px; border: 0; border-radius: 4px 14px 14px 4px; background: #FFFFFF; color: #141B26; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); display: flex; align-items: center; gap: 10px; padding: 0 10px 0 16px; cursor: pointer">
+<span aria-hidden="true" style="width: 10px; height: 10px; flex-shrink: 0; box-sizing: border-box; border-radius: 5px; border: 2px solid #C9C6BE; background: #F4F3F0"></span>
+<span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px">
+<span style="font-size: 12px; line-height: 16px; font-weight: 600; color: #5B6577">Dim.</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 700">14 mars</span>
+</span>
+</button>
+</div>
+</header>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 10px; flex-shrink: 0">
+<p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #5B6577">6 étapes, de Belém à Graça</p>
+<button style="height: 36px; padding: 0 14px 0 10px; border-radius: 18px; border: 0; background: #E6EEF7; color: #3F6A98; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Étape</button>
+</div>
+<div style="position: relative; padding: 0 20px">
+<div aria-hidden="true" style="position: absolute; left: 83px; top: 28px; bottom: 28px; width: 6px; border-radius: 3px; background: #5784BA"></div>
+<ol aria-label="Programme du samedi 13 mars" style="list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column">
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">09:30</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid #5784BA; background: #FFFFFF; color: #3F6A98; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"></path><path d="M8 3v3M12 3v3"></path></svg></span></span>
+<div style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pastéis de Belém</span>
+<span style="font-size: 12.5px; line-height: 18px; color: #5B6577">Petit-déjeuner · 45 min</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: 6px; height: 26px; padding-left: 94px; font-size: 12px; font-weight: 500; color: #5B6577">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"></circle><path d="m9 21 3-7 3 3v4"></path><path d="m7 12 3-5 4 1 2 4"></path></svg>6 min à pied</li>
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">10:30</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid #5784BA; background: #FFFFFF; color: #3F6A98; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"></path><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"></path><path d="M3 20h18"></path></svg></span></span>
+<div style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mosteiro dos Jerónimos</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 18px; color: #5B6577">Monument · 1 h 30
+<span style="display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: #FBEBDD; color: #9A4A17; font-size: 11px; font-weight: 700"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"></path></svg>Billet</span></span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: 6px; height: 26px; padding-left: 94px; font-size: 12px; font-weight: 500; color: #5B6577">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"></circle><path d="m9 21 3-7 3 3v4"></path><path d="m7 12 3-5 4 1 2 4"></path></svg>10 min à pied</li>
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">12:15</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid #5784BA; background: #FFFFFF; color: #3F6A98; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V9l3-5 3 5v12"></path><path d="M7 21h10M9 13h6"></path></svg></span></span>
+<div style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Tour de Belém</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 18px; color: #5B6577">Monument · 45 min
+<span style="display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: #FBEBDD; color: #9A4A17; font-size: 11px; font-weight: 700"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"></path></svg>Billet</span></span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: 6px; height: 26px; padding-left: 94px; font-size: 12px; font-weight: 500; color: #5B6577">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"></rect><path d="M5 11h14M8 21l2-4M16 21l-2-4"></path></svg>25 min en tram</li>
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">13:45</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid #5784BA; background: #FFFFFF; color: #3F6A98; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"></path><path d="M17 3c-2 1-3 3-3 6v3h3v9"></path></svg></span></span>
+<div style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Time Out Market</span>
+<span style="font-size: 12.5px; line-height: 18px; color: #5B6577">Déjeuner · 1 h 15</span>
+</div>
+</li>
+<li style="display: flex; align-items: center; gap: 6px; height: 26px; padding-left: 94px; font-size: 12px; font-weight: 500; color: #5B6577">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"></rect><path d="M5 11h14M8 21l2-4M16 21l-2-4"></path></svg>20 min en métro</li>
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #3F6A98">15:30</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; border-radius: 16px; background: #F4C430; color: #141B26; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #5784BA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"></path><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"></path><path d="M3 20h18"></path></svg></span></span>
+<a href="PointInteret.dc.html" style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 8px 12px 8px 14px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #5784BA; color: #141B26; text-decoration: none; display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Musée Calouste Gulbenkian</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 18px; color: #5B6577">Musée · 2 h
+<span style="display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: #FBEBDD; color: #9A4A17; font-size: 11px; font-weight: 700"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"></path></svg>Billet</span></span>
+</span>
+</a>
+</li>
+<li style="display: flex; align-items: center; gap: 6px; height: 26px; padding-left: 94px; font-size: 12px; font-weight: 500; color: #5B6577">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"></rect><path d="M5 11h14M8 21l2-4M16 21l-2-4"></path></svg>25 min en métro</li>
+
+<li style="display: flex; align-items: center; height: 56px; position: relative">
+<span style="width: 48px; flex-shrink: 0; font-size: 13px; font-weight: 700">18:00</span>
+<span style="width: 36px; flex-shrink: 0; display: flex; justify-content: center"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 3px solid #5784BA; background: #FFFFFF; color: #3F6A98; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"></path><path d="M3 18h18M12 6v4M5.6 11.6l1.4 1.4M18.4 11.6 17 13"></path></svg></span></span>
+<div style="flex: 1; min-width: 0; margin-left: 10px; height: 56px; box-sizing: border-box; padding: 9px 14px; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Miradouro da Graça</span>
+<span style="font-size: 12.5px; line-height: 18px; color: #5B6577">Coucher de soleil · 45 min</span>
+</div>
+</li>
+</ol>
+</div>
+</main>
+<nav aria-label="Navigation principale" style="height: 76px; flex-shrink: 0; display: flex; align-items: flex-start; justify-content: space-around; padding: 8px 8px 0; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E4E1DA">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; color: #5B6577; font-size: 12px; font-weight: 600; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 13h18"></path></svg></span>Voyages</a>
+<a href="Frise.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; color: #3F6A98; font-size: 12px; font-weight: 700; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px; background: #E6EEF7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><path d="M6 8v8M11 6h9M11 12h6M11 18h9"></path></svg></span>Frise</a>
+<a href="Carte.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; color: #5B6577; font-size: 12px; font-weight: 600; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"></path><path d="M9 4v14M15 6v14"></path></svg></span>Carte</a>
+<a href="Conseils.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; color: #5B6577; font-size: 12px; font-weight: 600; text-decoration: none">
+<span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"></path></svg></span>Conseils</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

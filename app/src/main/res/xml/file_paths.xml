@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dossiers partagés par le FileProvider : photos de voyage (appareil photo) et copies à partager. -->
+<paths>
+	<files-path name="photos" path="photos/" />
+	<cache-path name="shared" path="shared/" />
+</paths>

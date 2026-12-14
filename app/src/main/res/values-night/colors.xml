@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Fond de fenêtre (sombre) : même fond que les pages Compose. -->
+	<color name="window_background">#121823</color>
+</resources>
