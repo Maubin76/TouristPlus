@@ -52,7 +52,7 @@ import com.touristplus.app.ui.trip.SearchState
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-// Aperçus de l'écran « Carte & parcours » (captures/04-carte.png) et du choix de position. La vue osmdroid
+// Aperçus de l'écran « Carte & parcours » (captures/04-carte.png) et du choix de position. La vue MapLibre
 // ne se dessine pas dans les aperçus : elle est remplacée par une carte stylisée reprenant Carte.dc.html.
 
 /** Premier jour du voyage d'exemple : vendredi 12 mars 2027. */
@@ -215,7 +215,7 @@ fun MapShot() {
 			inHasTicket = true,
 			inQuery = "",
 			inSearch = SearchState(),
-			inLightStyle = true,
+			inSimpleStyle = true,
 			modifier = vModifier,
 		) { StylisedMap(it, inWithStops = true) }
 	}
@@ -235,7 +235,7 @@ fun MapEmptyDayShot() {
 			inHasTicket = false,
 			inQuery = "",
 			inSearch = SearchState(),
-			inLightStyle = true,
+			inSimpleStyle = true,
 			modifier = vModifier,
 		) { StylisedMap(it, inWithStops = false) }
 	}
@@ -259,7 +259,7 @@ fun MapSearchShot() {
 			inHasTicket = true,
 			inQuery = "Oceanário",
 			inSearch = SearchState(results = vResults),
-			inLightStyle = true,
+			inSimpleStyle = true,
 			modifier = vModifier,
 		) { StylisedMap(it, inWithStops = true) }
 	}

@@ -117,6 +117,35 @@ fun PlaceDetailShot() {
 	}
 }
 
+/** Fiche lieu avec une description (repliée après 5 lignes) et des notes, sur toute sa hauteur. */
+@PreviewTest
+@Preview(widthDp = 390, heightDp = 1250)
+@Composable
+fun PlaceDetailDescriptionShot() {
+	TouristPlusTheme(inDark = false) {
+		PlaceDetailContent(
+			inPlace = kGulbenkian.copy(
+				description = "Collection d'art de l'Égypte antique aux bijoux de Lalique, réunie par l'homme d'affaires Calouste " +
+					"Gulbenkian et léguée au Portugal. Les salles suivent un parcours chronologique : antiquités, arts de " +
+					"l'Islam, peinture européenne (Rembrandt, Rubens, Turner), mobilier français du XVIIIe siècle. Le musée " +
+					"est entouré d'un jardin moderniste des années 1960, avec bassins et sentiers ombragés, très agréable " +
+					"pour une pause après la visite. Le centre d'art moderne, au bout du jardin, complète la visite.",
+				notes = "Prévoir 2 h pour la collection permanente, et du temps pour le jardin.",
+			),
+			inStepNumber = 5,
+			inEpochDay = kLisbonStart + 1,
+			inLegMinutes = 20,
+			inAttachments = kGulbenkianAttachments,
+			onBack = {},
+			onEdit = {},
+			onShowOnMap = {},
+			onOpenAttachment = {},
+			onAttachmentMenu = {},
+			onAdd = {},
+		)
+	}
+}
+
 /** Fiche lieu d'une étape sans pièce jointe : « Joindre un billet » dans la barre d'actions. */
 @PreviewTest
 @Preview(widthDp = 390, heightDp = 844)

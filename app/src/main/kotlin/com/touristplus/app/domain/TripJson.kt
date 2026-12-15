@@ -303,7 +303,7 @@ object TripJson {
 			unknownKeys(
 				vObject,
 				inPath,
-				setOf("nom", "jour", "date", "heure", "duree", "categorie", "transport", "adresse", "latitude", "longitude", "billetNecessaire", "notes", "piecesJointes"),
+				setOf("nom", "description", "jour", "date", "heure", "duree", "categorie", "transport", "adresse", "latitude", "longitude", "billetNecessaire", "notes", "piecesJointes"),
 			)
 			if (vName.isNullOrEmpty()) return null
 			val vPlace = Place(
@@ -320,6 +320,7 @@ object TripJson {
 				notes = string(vObject, "notes", "$inPath.notes").orEmpty(),
 				sortOrder = inIndex,
 				travelMode = vMode,
+				description = string(vObject, "description", "$inPath.description")?.trim().orEmpty(),
 			)
 			return ImportedPlace(vPlace, vAttachments)
 		}
@@ -573,6 +574,7 @@ object TripJson {
     {
       "jour": 1,
       "nom": "Praça do Comércio",
+      "description": "Grande place royale ouverte sur le Tage, au bout de la Rua Augusta et de son arc de triomphe.",
       "heure": "16:00",
       "duree": 60,
       "categorie": "monument",
@@ -584,6 +586,7 @@ object TripJson {
     {
       "jour": 1,
       "nom": "Cervejaria Ramiro",
+      "description": "Brasserie de fruits de mer réputée, institution lisboète depuis 1956.",
       "heure": "20:00",
       "duree": 90,
       "categorie": "restaurant",
@@ -596,6 +599,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Pastéis de Belém",
+      "description": "La pâtisserie historique des pastéis de nata, servis tièdes avec cannelle et sucre glace depuis 1837.",
       "heure": "09:30",
       "duree": 45,
       "categorie": "cafe",
@@ -607,6 +611,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Mosteiro dos Jerónimos",
+      "description": "Monastère manuélin du XVIe siècle, classé au patrimoine mondial de l'UNESCO, où repose Vasco de Gama.",
       "heure": "10:30",
       "duree": 90,
       "categorie": "monument",
@@ -619,6 +624,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Tour de Belém",
+      "description": "Tour fortifiée du XVIe siècle au bord du Tage, symbole des Grandes Découvertes.",
       "heure": "12:15",
       "duree": 45,
       "categorie": "monument",
@@ -631,6 +637,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Time Out Market",
+      "description": "Halle du marché de la Ribeira réunissant des comptoirs de chefs et de producteurs locaux.",
       "heure": "13:45",
       "duree": 75,
       "categorie": "restaurant",
@@ -642,6 +649,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Musée Calouste Gulbenkian",
+      "description": "Collection d'art de l'Égypte antique aux bijoux de Lalique, réunie par Calouste Gulbenkian, au milieu d'un jardin moderniste.",
       "heure": "15:30",
       "duree": 120,
       "categorie": "musee",
@@ -655,6 +663,7 @@ object TripJson {
     {
       "jour": 2,
       "nom": "Miradouro da Graça",
+      "description": "Belvédère sur le château, la Baixa et le Tage, idéal au coucher du soleil.",
       "heure": "18:00",
       "duree": 45,
       "categorie": "point_de_vue",
@@ -666,6 +675,7 @@ object TripJson {
     {
       "date": "2027-03-14",
       "nom": "Castelo de São Jorge",
+      "description": "Château mauresque qui domine la ville : remparts, jardins et vue panoramique.",
       "heure": "10:00",
       "duree": 120,
       "categorie": "monument",
@@ -678,6 +688,7 @@ object TripJson {
     {
       "date": "2027-03-14",
       "nom": "LX Factory",
+      "description": "Ancien complexe industriel reconverti en quartier créatif, au pied du pont du 25-Avril.",
       "heure": "13:00",
       "duree": 90,
       "categorie": "shopping",
@@ -685,7 +696,7 @@ object TripJson {
       "adresse": "R. Rodrigues de Faria 103, 1300-501 Lisboa",
       "latitude": 38.7037,
       "longitude": -9.1784,
-      "notes": "Ancienne usine : boutiques, librairie et cafés, ouverte le dimanche."
+      "notes": "Ouvert le dimanche ; la librairie Ler Devagar vaut le détour."
     }
   ],
   "valise": [

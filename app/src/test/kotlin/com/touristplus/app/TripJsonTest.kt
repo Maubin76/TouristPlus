@@ -46,6 +46,7 @@ class TripJsonTest {
 		assertEquals(15 * 60 + 30, vGulbenkian.startMinutes)
 		assertEquals(PlaceCategory.MUSEUM, vGulbenkian.category)
 		assertEquals(TravelMode.METRO, vGulbenkian.travelMode)
+		assertTrue(vGulbenkian.description.startsWith("Collection d'art"), vGulbenkian.description)
 		// « date » vaut le troisième jour.
 		assertEquals(2, vTrip.places.first { it.place.name == "Castelo de São Jorge" }.place.dayIndex)
 	}

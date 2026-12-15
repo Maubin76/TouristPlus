@@ -14,8 +14,8 @@ coreKtx = "1.19.1"
 navigation = "2.9.8"
 # Icônes Material (lieux, conseils, billets) : plus publiées dans la BOM, version figée.
 materialIcons = "1.7.8"
-# Carte OpenStreetMap, sans clé d'API.
-osmdroid = "6.1.20"
+# Carte vectorielle (données OpenStreetMap servies par OpenFreeMap, sans clé), validée par Mathieu le 2026-12-15.
+maplibre = "13.8.0"
 junit = "4.13.2"
 # Captures des @Preview (développement uniquement), comme ChessPlus.
 screenshot = "0.0.1-alpha16"
@@ -48,7 +48,7 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIcons" }
 
 # Carte
-osmdroid = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
+maplibre = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 
 # Captures des @Preview (développement uniquement)
 screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot" }

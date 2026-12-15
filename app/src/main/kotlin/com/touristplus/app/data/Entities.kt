@@ -198,9 +198,10 @@ data class TripOverview(
  * @property startMinutes heure d'arrivée en minutes depuis minuit, ou null si elle n'est pas fixée.
  * @property durationMinutes durée de la visite.
  * @property ticketNeeded vrai si le lieu demande un billet.
- * @property notes notes libres.
+ * @property notes notes libres (pense-bête personnel : horaires, tarifs…).
  * @property sortOrder ordre des lieux sans heure dans la journée.
  * @property travelMode moyen de transport pour venir de l'étape précédente.
+ * @property description présentation du lieu, plus détaillée que son nom, ou texte vide.
  */
 @Entity(
 	tableName = "places",
@@ -222,6 +223,7 @@ data class Place(
 	val notes: String = "",
 	val sortOrder: Int = 0,
 	@ColumnInfo(defaultValue = "WALK") val travelMode: TravelMode = TravelMode.WALK,
+	@ColumnInfo(defaultValue = "") val description: String = "",
 ) {
 	/** Vrai si le lieu est placé sur la carte. */
 	val located: Boolean

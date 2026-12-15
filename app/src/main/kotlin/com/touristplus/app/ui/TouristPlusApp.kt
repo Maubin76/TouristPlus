@@ -33,6 +33,8 @@ import com.touristplus.app.ui.map.MapScreen
 import com.touristplus.app.ui.place.PlaceDetailScreen
 import com.touristplus.app.ui.place.PlaceEditorScreen
 import com.touristplus.app.ui.settings.SettingsScreen
+import com.touristplus.app.ui.update.UpdatePrompt
+import com.touristplus.app.ui.update.rememberUpdates
 import com.touristplus.app.ui.theme.ProvideTripAccent
 import com.touristplus.app.ui.theme.Tourist
 import com.touristplus.app.ui.theme.TouristIcons
@@ -183,6 +185,8 @@ fun TouristPlusApp(inContainer: AppContainer) {
 				TouristBottomBar(vTab, onSelect = { vSelected -> selectTab(vNav, vSelected, vCurrentTripId) })
 			}
 		}
+		// Nouvelle version publiée : proposée au lancement, par-dessus n'importe quel écran.
+		UpdatePrompt(rememberUpdates(inContainer))
 	}
 }
 

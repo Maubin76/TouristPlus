@@ -1,11 +1,10 @@
 package com.touristplus.app
 
 import android.app.Application
-import org.osmdroid.config.Configuration
-import java.io.File
+import org.maplibre.android.MapLibre
 
 /**
- * Application TouristPlus : crée les dépendances et configure la carte OpenStreetMap.
+ * Application TouristPlus : crée les dépendances et prépare le moteur de carte.
  */
 class TouristPlusApplication : Application() {
 	/** Dépendances partagées. */
@@ -13,17 +12,12 @@ class TouristPlusApplication : Application() {
 		private set
 
 	/**
-	 * Configure osmdroid (identité exigée par les serveurs de tuiles, cache dans le stockage privé)
-	 * puis crée les dépendances.
+	 * Initialise MapLibre (carte vectorielle, sans clé : les tuiles viennent d'OpenFreeMap) puis crée les
+	 * dépendances.
 	 */
 	override fun onCreate() {
 		super.onCreate()
-		Configuration.getInstance().apply {
-			load(this@TouristPlusApplication, getSharedPreferences("osmdroid", MODE_PRIVATE))
-			userAgentValue = packageName
-			osmdroidBasePath = File(cacheDir, "osmdroid")
-			osmdroidTileCache = File(cacheDir, "osmdroid/tiles")
-		}
+		MapLibre.getInstance(this)
 		container = AppContainer(this)
 		container.settings.applyStored()
 	}

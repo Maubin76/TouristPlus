@@ -1,0 +1,817 @@
+{
+	"version": 8,
+	"name": "TouristPlus sombre",
+	"glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+	"sources": {
+		"openmaptiles": {
+			"type": "vector",
+			"url": "https://tiles.openfreemap.org/planet"
+		}
+	},
+	"layers": [
+		{
+			"id": "terre",
+			"type": "background",
+			"paint": {
+				"background-color": "#1A212C"
+			}
+		},
+		{
+			"id": "parcs",
+			"type": "fill",
+			"source": "openmaptiles",
+			"source-layer": "park",
+			"paint": {
+				"fill-color": "#1D2A2A"
+			}
+		},
+		{
+			"id": "vegetation",
+			"type": "fill",
+			"source": "openmaptiles",
+			"source-layer": "landcover",
+			"filter": [
+				"in",
+				[
+					"get",
+					"class"
+				],
+				[
+					"literal",
+					[
+						"grass",
+						"wood",
+						"farmland"
+					]
+				]
+			],
+			"paint": {
+				"fill-color": "#1D2A2A"
+			}
+		},
+		{
+			"id": "espaces-verts",
+			"type": "fill",
+			"source": "openmaptiles",
+			"source-layer": "landuse",
+			"filter": [
+				"in",
+				[
+					"get",
+					"class"
+				],
+				[
+					"literal",
+					[
+						"cemetery",
+						"pitch",
+						"playground",
+						"stadium"
+					]
+				]
+			],
+			"paint": {
+				"fill-color": "#1D2A2A"
+			}
+		},
+		{
+			"id": "eau",
+			"type": "fill",
+			"source": "openmaptiles",
+			"source-layer": "water",
+			"filter": [
+				"!=",
+				[
+					"get",
+					"brunnel"
+				],
+				"tunnel"
+			],
+			"paint": {
+				"fill-color": "#16303A"
+			}
+		},
+		{
+			"id": "rivieres",
+			"type": "line",
+			"source": "openmaptiles",
+			"source-layer": "waterway",
+			"filter": [
+				"!=",
+				[
+					"get",
+					"brunnel"
+				],
+				"tunnel"
+			],
+			"paint": {
+				"line-color": "#16303A",
+				"line-width": [
+					"interpolate",
+					[
+						"linear"
+					],
+					[
+						"zoom"
+					],
+					10,
+					1,
+					16,
+					6
+				]
+			}
+		},
+		{
+			"id": "petites-rues",
+			"type": "line",
+			"source": "openmaptiles",
+			"source-layer": "transportation",
+			"minzoom": 13,
+			"filter": [
+				"all",
+				[
+					"in",
+					[
+						"get",
+						"class"
+					],
+					[
+						"literal",
+						[
+							"tertiary",
+							"minor",
+							"service"
+						]
+					]
+				],
+				[
+					"!=",
+					[
+						"get",
+						"brunnel"
+					],
+					"tunnel"
+				]
+			],
+			"layout": {
+				"line-cap": "round",
+				"line-join": "round"
+			},
+			"paint": {
+				"line-color": "#242D3B",
+				"line-width": [
+					"interpolate",
+					[
+						"exponential",
+						1.6
+					],
+					[
+						"zoom"
+					],
+					13,
+					0.8,
+					14,
+					1.5,
+					16,
+					4,
+					18,
+					12
+				]
+			}
+		},
+		{
+			"id": "places-pietonnes",
+			"type": "fill",
+			"source": "openmaptiles",
+			"source-layer": "transportation",
+			"minzoom": 13,
+			"filter": [
+				"all",
+				[
+					"==",
+					[
+						"geometry-type"
+					],
+					"Polygon"
+				],
+				[
+					"==",
+					[
+						"get",
+						"subclass"
+					],
+					"pedestrian"
+				]
+			],
+			"paint": {
+				"fill-color": "#242D3B"
+			}
+		},
+		{
+			"id": "rues-pietonnes",
+			"type": "line",
+			"source": "openmaptiles",
+			"source-layer": "transportation",
+			"minzoom": 13,
+			"filter": [
+				"all",
+				[
+					"==",
+					[
+						"geometry-type"
+					],
+					"LineString"
+				],
+				[
+					"==",
+					[
+						"get",
+						"subclass"
+					],
+					"pedestrian"
+				],
+				[
+					"!=",
+					[
+						"get",
+						"brunnel"
+					],
+					"tunnel"
+				]
+			],
+			"layout": {
+				"line-cap": "round",
+				"line-join": "round"
+			},
+			"paint": {
+				"line-color": "#242D3B",
+				"line-width": [
+					"interpolate",
+					[
+						"exponential",
+						1.6
+					],
+					[
+						"zoom"
+					],
+					13,
+					0.8,
+					14,
+					1.5,
+					16,
+					4,
+					18,
+					12
+				]
+			}
+		},
+		{
+			"id": "grandes-rues",
+			"type": "line",
+			"source": "openmaptiles",
+			"source-layer": "transportation",
+			"filter": [
+				"all",
+				[
+					"in",
+					[
+						"get",
+						"class"
+					],
+					[
+						"literal",
+						[
+							"motorway",
+							"trunk",
+							"primary",
+							"secondary"
+						]
+					]
+				],
+				[
+					"!=",
+					[
+						"get",
+						"brunnel"
+					],
+					"tunnel"
+				]
+			],
+			"layout": {
+				"line-cap": "round",
+				"line-join": "round"
+			},
+			"paint": {
+				"line-color": "#2C3646",
+				"line-width": [
+					"interpolate",
+					[
+						"exponential",
+						1.6
+					],
+					[
+						"zoom"
+					],
+					10,
+					1,
+					13,
+					3,
+					15,
+					7,
+					17,
+					16,
+					18,
+					26
+				]
+			}
+		},
+		{
+			"id": "noms-eau",
+			"type": "symbol",
+			"source": "openmaptiles",
+			"source-layer": "water_name",
+			"layout": {
+				"text-field": [
+					"let",
+					"n",
+					[
+						"coalesce",
+						[
+							"get",
+							"name:fr"
+						],
+						[
+							"get",
+							"name"
+						]
+					],
+					[
+						"upcase",
+						[
+							"case",
+							[
+								"==",
+								[
+									"index-of",
+									"Fleuve ",
+									[
+										"var",
+										"n"
+									]
+								],
+								0
+							],
+							[
+								"slice",
+								[
+									"var",
+									"n"
+								],
+								7
+							],
+							[
+								"case",
+								[
+									"==",
+									[
+										"index-of",
+										"Rivière ",
+										[
+											"var",
+											"n"
+										]
+									],
+									0
+								],
+								[
+									"slice",
+									[
+										"var",
+										"n"
+									],
+									8
+								],
+								[
+									"case",
+									[
+										"==",
+										[
+											"index-of",
+											"Rio ",
+											[
+												"var",
+												"n"
+											]
+										],
+										0
+									],
+									[
+										"slice",
+										[
+											"var",
+											"n"
+										],
+										4
+									],
+									[
+										"case",
+										[
+											"==",
+											[
+												"index-of",
+												"River ",
+												[
+													"var",
+													"n"
+												]
+											],
+											0
+										],
+										[
+											"slice",
+											[
+												"var",
+												"n"
+											],
+											6
+										],
+										[
+											"case",
+											[
+												"==",
+												[
+													"index-of",
+													"Fluss ",
+													[
+														"var",
+														"n"
+													]
+												],
+												0
+											],
+											[
+												"slice",
+												[
+													"var",
+													"n"
+												],
+												6
+											],
+											[
+												"case",
+												[
+													"==",
+													[
+														"index-of",
+														"Fiume ",
+														[
+															"var",
+															"n"
+														]
+													],
+													0
+												],
+												[
+													"slice",
+													[
+														"var",
+														"n"
+													],
+													6
+												],
+												[
+													"case",
+													[
+														"==",
+														[
+															"index-of",
+															"Río ",
+															[
+																"var",
+																"n"
+															]
+														],
+														0
+													],
+													[
+														"slice",
+														[
+															"var",
+															"n"
+														],
+														4
+													],
+													[
+														"var",
+														"n"
+													]
+												]
+											]
+										]
+									]
+								]
+							]
+						]
+					]
+				],
+				"text-font": [
+					"Noto Sans Bold"
+				],
+				"text-size": 12,
+				"text-letter-spacing": 0.17
+			},
+			"paint": {
+				"text-color": "#6F95A3"
+			}
+		},
+		{
+			"id": "noms-fleuves",
+			"type": "symbol",
+			"source": "openmaptiles",
+			"source-layer": "waterway",
+			"minzoom": 11,
+			"filter": [
+				"==",
+				[
+					"get",
+					"class"
+				],
+				"river"
+			],
+			"layout": {
+				"text-field": [
+					"let",
+					"n",
+					[
+						"coalesce",
+						[
+							"get",
+							"name:fr"
+						],
+						[
+							"get",
+							"name"
+						]
+					],
+					[
+						"upcase",
+						[
+							"case",
+							[
+								"==",
+								[
+									"index-of",
+									"Fleuve ",
+									[
+										"var",
+										"n"
+									]
+								],
+								0
+							],
+							[
+								"slice",
+								[
+									"var",
+									"n"
+								],
+								7
+							],
+							[
+								"case",
+								[
+									"==",
+									[
+										"index-of",
+										"Rivière ",
+										[
+											"var",
+											"n"
+										]
+									],
+									0
+								],
+								[
+									"slice",
+									[
+										"var",
+										"n"
+									],
+									8
+								],
+								[
+									"case",
+									[
+										"==",
+										[
+											"index-of",
+											"Rio ",
+											[
+												"var",
+												"n"
+											]
+										],
+										0
+									],
+									[
+										"slice",
+										[
+											"var",
+											"n"
+										],
+										4
+									],
+									[
+										"case",
+										[
+											"==",
+											[
+												"index-of",
+												"River ",
+												[
+													"var",
+													"n"
+												]
+											],
+											0
+										],
+										[
+											"slice",
+											[
+												"var",
+												"n"
+											],
+											6
+										],
+										[
+											"case",
+											[
+												"==",
+												[
+													"index-of",
+													"Fluss ",
+													[
+														"var",
+														"n"
+													]
+												],
+												0
+											],
+											[
+												"slice",
+												[
+													"var",
+													"n"
+												],
+												6
+											],
+											[
+												"case",
+												[
+													"==",
+													[
+														"index-of",
+														"Fiume ",
+														[
+															"var",
+															"n"
+														]
+													],
+													0
+												],
+												[
+													"slice",
+													[
+														"var",
+														"n"
+													],
+													6
+												],
+												[
+													"case",
+													[
+														"==",
+														[
+															"index-of",
+															"Río ",
+															[
+																"var",
+																"n"
+															]
+														],
+														0
+													],
+													[
+														"slice",
+														[
+															"var",
+															"n"
+														],
+														4
+													],
+													[
+														"var",
+														"n"
+													]
+												]
+											]
+										]
+									]
+								]
+							]
+						]
+					]
+				],
+				"text-font": [
+					"Noto Sans Bold"
+				],
+				"text-size": 12,
+				"text-letter-spacing": 0.17,
+				"symbol-placement": "line",
+				"symbol-spacing": 600
+			},
+			"paint": {
+				"text-color": "#6F95A3"
+			}
+		},
+		{
+			"id": "noms-quartiers",
+			"type": "symbol",
+			"source": "openmaptiles",
+			"source-layer": "place",
+			"minzoom": 14,
+			"maxzoom": 16.5,
+			"filter": [
+				"in",
+				[
+					"get",
+					"class"
+				],
+				[
+					"literal",
+					[
+						"quarter",
+						"neighbourhood"
+					]
+				]
+			],
+			"layout": {
+				"text-field": [
+					"upcase",
+					[
+						"coalesce",
+						[
+							"get",
+							"name:fr"
+						],
+						[
+							"get",
+							"name"
+						]
+					]
+				],
+				"text-font": [
+					"Noto Sans Bold"
+				],
+				"text-size": 10,
+				"text-letter-spacing": 0.12,
+				"text-max-width": 8
+			},
+			"paint": {
+				"text-color": "#7D8899",
+				"text-halo-color": "#1A212C",
+				"text-halo-width": 1.2
+			}
+		},
+		{
+			"id": "noms-rues",
+			"type": "symbol",
+			"source": "openmaptiles",
+			"source-layer": "transportation_name",
+			"minzoom": 16,
+			"layout": {
+				"text-field": [
+					"coalesce",
+					[
+						"get",
+						"name:fr"
+					],
+					[
+						"get",
+						"name"
+					]
+				],
+				"text-font": [
+					"Noto Sans Regular"
+				],
+				"text-size": 11,
+				"symbol-placement": "line"
+			},
+			"paint": {
+				"text-color": "#7D8899",
+				"text-halo-color": "#1A212C",
+				"text-halo-width": 1.5
+			}
+		}
+	]
+}

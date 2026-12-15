@@ -2,6 +2,7 @@ package com.touristplus.app
 
 import android.app.UiModeManager
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,7 @@ enum class ThemeMode {
 }
 
 /**
- * Réglages de l'application. L'apparence est confiée au système (mode nuit propre à l'application,
+ * Réglages de l'application : apparence et mises à jour. L'apparence est confiée au système (mode nuit propre à l'application,
  * Android 12 et plus) : le thème Compose, les barres système et le fond de la fenêtre au lancement la
  * suivent, et le système la retient d'une ouverture à l'autre.
  */
@@ -45,8 +46,33 @@ class AppSettings(inContext: Context) {
 	 */
 	fun setThemeMode(inMode: ThemeMode) {
 		mutableThemeMode.value = inMode
-		preferences.edit().putString(kThemeMode, inMode.name).apply()
+		preferences.edit { putString(kThemeMode, inMode.name) }
 		apply(inMode)
+	}
+
+	/** Vérification des mises à jour au lancement. */
+	private val mutableUpdatesEnabled = MutableStateFlow(preferences.getBoolean(kUpdatesEnabled, true))
+
+	/** Vérification des mises à jour au lancement (activée par défaut). */
+	val updatesEnabled: StateFlow<Boolean> = mutableUpdatesEnabled.asStateFlow()
+
+	/** Version que l'utilisateur a choisi de ne plus se voir proposer, ou texte vide. */
+	val ignoredUpdate: String
+		get() = preferences.getString(kIgnoredUpdate, null).orEmpty()
+
+	/**
+	 * Active ou coupe ([inOn]) la vérification des mises à jour au lancement.
+	 */
+	fun setUpdatesEnabled(inOn: Boolean) {
+		mutableUpdatesEnabled.value = inOn
+		preferences.edit { putBoolean(kUpdatesEnabled, inOn) }
+	}
+
+	/**
+	 * Ne plus proposer la version [inVersion] au lancement.
+	 */
+	fun setIgnoredUpdate(inVersion: String) {
+		preferences.edit { putString(kIgnoredUpdate, inVersion) }
 	}
 
 	/**
@@ -73,5 +99,11 @@ class AppSettings(inContext: Context) {
 
 		/** Clé de l'apparence. */
 		private const val kThemeMode = "themeMode"
+
+		/** Clé de la vérification des mises à jour au lancement. */
+		private const val kUpdatesEnabled = "updatesEnabled"
+
+		/** Clé de la version ignorée. */
+		private const val kIgnoredUpdate = "ignoredUpdate"
 	}
 }

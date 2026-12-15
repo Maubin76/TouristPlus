@@ -18,7 +18,7 @@ import com.touristplus.app.ui.theme.Tourist
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-// Pastilles de carte (dossier de passation, 6.10), dessinées en bitmaps pour les repères osmdroid.
+// Pastilles de carte (dossier de passation, 6.10), dessinées en bitmaps pour les images du style MapLibre.
 
 /** Longueur au-delà de laquelle l'étiquette d'un lieu ne garde que le dernier mot de son nom. */
 private const val kShortNameLength = 14

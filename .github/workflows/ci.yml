@@ -1,0 +1,187 @@
+# Intégration continue de TouristPlus (même organisation que ChessPlus et PatrimoinePlus) : à chaque
+# push sur main, lance tous les tests puis publie une release avec l'APK. Lançable aussi à la main
+# depuis l'onglet Actions (workflow_dispatch).
+#
+# - Tests : « ./gradlew build » (compilation, lint, tests unitaires, APK debug et release). Les
+#   rapports sont joints à l'exécution en cas d'échec. Les captures des @Preview
+#   (validateDebugScreenshotTest) ne sont pas vérifiées ici : leur rendu dépend du système
+#   (polices, anticrénelage) et les références sont produites sous Windows.
+# - Version : celle de gradle.properties est publiée telle quelle si son tag n'existe pas encore
+#   (première version 1.0.0, ou numéro changé à la main) ; sinon elle augmente de 0.1
+#   (1.0.0 → 1.1.0, numéro Android + 1), commitée sur main par la CI avec [skip ci]
+#   (faire « git pull » avant le push suivant).
+# - APK release (R8), signé avec la clé des secrets KEYSTORE_BASE64, KEY_ALIAS et KEY_PASSWORD.
+#   Sans eux : clé jetable de la CI et avertissement (un tel APK ne peut pas mettre à jour
+#   l'application installée).
+# - Release GitHub « vX.Y.Z » avec l'APK et les changements depuis la release précédente.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Exécutions à la suite, sans en interrompre une : une release coupée en plein milieu
+# laisserait une version commitée sans ses fichiers.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests et build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer le JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compiler, lint et tests unitaires
+        run: ./gradlew build --stacktrace
+
+      - name: Joindre les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-tests
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 14
+
+  version:
+    name: Numéro de version
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      sha: ${{ steps.bump.outputs.sha }}
+
+    steps:
+      - name: Récupérer le code et les tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Augmenter la version si elle est déjà publiée
+        id: bump
+        run: |
+          vVersion=$(grep '^touristplus.version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          vCode=$(grep '^touristplus.versionCode=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          if git rev-parse -q --verify "refs/tags/v$vVersion" > /dev/null
+          then
+            vMajor=$(echo "$vVersion" | cut -d. -f1)
+            vMinor=$(echo "$vVersion" | cut -d. -f2)
+            vVersion="$vMajor.$((vMinor + 1)).0"
+            vCode=$((vCode + 1))
+            sed -i "s/^touristplus.version=.*/touristplus.version=$vVersion/; s/^touristplus.versionCode=.*/touristplus.versionCode=$vCode/" gradle.properties
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -am "Version $vVersion [skip ci]"
+            git push origin HEAD:refs/heads/main
+          fi
+          echo "version=$vVersion" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Version publiée : $vVersion (code $vCode)"
+
+  android:
+    name: APK release
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Récupérer le code de la version
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - name: Installer le JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Construire l'APK release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]
+          then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/touristplus.jks"
+            ./gradlew :app:assembleRelease \
+              "-Ptouristplus.keystore=$RUNNER_TEMP/touristplus.jks" \
+              "-Ptouristplus.keyAlias=$KEY_ALIAS" \
+              "-Ptouristplus.keyPassword=$KEY_PASSWORD"
+            rm "$RUNNER_TEMP/touristplus.jks"
+          else
+            echo "::warning::Secrets KEYSTORE_BASE64, KEY_ALIAS et KEY_PASSWORD absents : APK signé avec une clé jetable, qui ne peut pas mettre à jour l'application installée."
+            ./gradlew :app:assembleRelease
+          fi
+          mv app/build/outputs/apk/release/app-release.apk "TouristPlus-${{ needs.version.outputs.version }}.apk"
+
+      - name: Garder l'APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: TouristPlus-*.apk
+          retention-days: 7
+
+  release:
+    name: Release GitHub
+    needs: [version, android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Récupérer le code et les tags
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Récupérer l'APK
+        uses: actions/download-artifact@v8
+        with:
+          path: fichiers
+          merge-multiple: true
+
+      - name: Publier la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
+        run: |
+          vPrevious=$(git tag -l 'v*' --sort=-v:refname | head -1)
+          if [ -n "$vPrevious" ]
+          then
+            echo "## Changements depuis $vPrevious" > notes.md
+            git log --no-merges --format='- %s' "$vPrevious..$SHA" | grep -v '^- Version [0-9]' >> notes.md || true
+          else
+            echo "Première version publiée." > notes.md
+          fi
+          gh release create "v$VERSION" fichiers/* --repo "${{ github.repository }}" --target "$SHA" --title "TouristPlus $VERSION" --notes-file notes.md

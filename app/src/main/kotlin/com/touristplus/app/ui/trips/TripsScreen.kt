@@ -108,13 +108,13 @@ private val kTopPadding = 28.dp
 /** Espace vertical entre les blocs de l'accueil. */
 private val kBlockGap = 20.dp
 
-/** Espace entre les lignes de la section « Autres voyages ». */
+/** Espace entre les lignes de la section « Voyages passés » (ou « Autres voyages »). */
 private val kRowGap = 12.dp
 
 /** Marge basse de la liste, pour que le bouton flottant (56 dp à 20 dp du bas) ne cache rien. */
 private val kFabClearance = 96.dp
 
-/** Nombre de lignes « Autres voyages » affichées avant « Tout voir ». */
+/** Nombre de lignes de voyages passés affichées avant « Tout voir ». */
 private const val kCollapsedRows = 3
 
 /** Accents et signes diacritiques, retirés pour la recherche. */
@@ -214,12 +214,16 @@ enum class TripFilter(val label: String) {
 /**
  * Voyages affichés sur l'accueil pour un filtre et une recherche.
  *
- * @property hero voyage mis en avant dans la grande carte, ou null s'il n'y en a aucun.
- * @property others autres voyages, dans l'ordre de la liste.
+ * @property heroes voyages affichés en grande carte (photo, compte à rebours, pastilles), du plus proche au
+ * plus lointain : tous les voyages en cours ou à venir, ou à défaut le plus récent des voyages passés.
+ * @property others voyages affichés en lignes compactes, dans l'ordre de la liste.
+ * @property othersArePast vrai si les lignes ne sont que des voyages passés sous des voyages à venir
+ * (titre « Voyages passés » plutôt qu'« Autres voyages »).
  */
 private class TripSelection(
-	val hero: TripOverview?,
+	val heroes: List<TripOverview>,
 	val others: List<TripOverview>,
+	val othersArePast: Boolean,
 )
 
 /**
@@ -300,8 +304,9 @@ private fun countLabel(
 private fun folded(inText: String): String = Normalizer.normalize(inText, Normalizer.Form.NFD).replace(kDiacritics, "").lowercase()
 
 /**
- * Voyages de [inTrips] retenus par le filtre [inFilter] et la recherche [inQuery] (nom ou ville) : le premier
- * en cours ou à venir est mis en avant (à défaut, le plus récent des voyages passés), les autres suivent.
+ * Voyages de [inTrips] retenus par le filtre [inFilter] et la recherche [inQuery] (nom ou ville) : tous les
+ * voyages en cours ou à venir sont mis en avant en grande carte (à défaut, le plus récent des voyages passés),
+ * les voyages passés suivent en lignes.
  */
 private fun selectTrips(
 	inTrips: List<TripOverview>,
@@ -318,8 +323,9 @@ private fun selectTrips(
 		TripFilter.COMING -> vMatching.filter { it.trip.endEpochDay >= inToday }
 		TripFilter.PAST -> vMatching.filter { it.trip.endEpochDay < inToday }
 	}
-	val vHero = vFiltered.firstOrNull { it.trip.endEpochDay >= inToday } ?: vFiltered.firstOrNull()
-	return TripSelection(vHero, vFiltered.filter { it !== vHero })
+	val vComing = vFiltered.filter { it.trip.endEpochDay >= inToday }
+	val vHeroes = vComing.ifEmpty { listOfNotNull(vFiltered.firstOrNull()) }
+	return TripSelection(vHeroes, vFiltered.filter { vOverview -> vHeroes.none { it === vOverview } }, othersArePast = vComing.isNotEmpty())
 }
 
 /**
@@ -402,7 +408,7 @@ fun TripsScreen(
 
 /**
  * Contenu de l'accueil, sans état extérieur : [inTrips] (null pendant le chargement), filtres et recherche,
- * carte du prochain voyage, section « Autres voyages » et bouton flottant. [inLoadPhoto] décode la photo
+ * grandes cartes des voyages en cours et à venir, voyages passés en lignes et bouton flottant. [inLoadPhoto] décode la photo
  * d'un voyage (null : illustration par défaut). [onSettings] ouvre les réglages.
  */
 @Composable
@@ -486,8 +492,7 @@ fun TripsContent(
 					}
 				}
 				if (inTrips == null) return@LazyColumn
-				val vHero = vSelection.hero
-				if (vHero == null) {
+				if (vSelection.heroes.isEmpty()) {
 					item(key = "none") {
 						Text(
 							when {
@@ -502,7 +507,8 @@ fun TripsContent(
 						)
 					}
 				} else {
-					item(key = "hero-${vHero.trip.id}") {
+					// Tous les voyages en cours ou à venir en grande carte (demande de Mathieu), du plus proche au plus lointain.
+					items(vSelection.heroes, key = { "hero-${it.trip.id}" }) { vHero ->
 						TripHeroCard(
 							vHero,
 							inToday,
@@ -515,7 +521,7 @@ fun TripsContent(
 				}
 				if (vOthers.isNotEmpty()) {
 					item(key = "others-title") {
-						SectionHeader("Autres voyages", Modifier.padding(top = kBlockGap)) {
+						SectionHeader(if (vSelection.othersArePast) "Voyages passés" else "Autres voyages", Modifier.padding(top = kBlockGap)) {
 							if (vOthers.size > kCollapsedRows) {
 								TextLink(if (vExpanded) "Voir moins" else "Tout voir", onClick = { vExpanded = !vExpanded })
 							}

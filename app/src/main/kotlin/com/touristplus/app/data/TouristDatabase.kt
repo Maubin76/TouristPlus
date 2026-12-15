@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * Base locale de TouristPlus : voyages, lieux, pièces jointes et conseils.
  */
-@Database(entities = [Trip::class, Place::class, Attachment::class, Tip::class], version = 2)
+@Database(entities = [Trip::class, Place::class, Attachment::class, Tip::class], version = 3)
 abstract class TouristDatabase : RoomDatabase() {
 	/** Accès aux données. */
 	abstract fun dao(): TouristDao
@@ -45,11 +45,23 @@ abstract class TouristDatabase : RoomDatabase() {
 		}
 
 		/**
+		 * Version 2 → 3 : description des étapes.
+		 */
+		val kMigration2To3 = object : Migration(2, 3) {
+			/**
+			 * Ajoute la colonne de la description, vide pour les étapes existantes.
+			 */
+			override fun migrate(db: SupportSQLiteDatabase) {
+				db.execSQL("ALTER TABLE places ADD COLUMN description TEXT NOT NULL DEFAULT ''")
+			}
+		}
+
+		/**
 		 * Ouvre la base de l'application.
 		 */
 		fun open(inContext: Context): TouristDatabase =
 			Room.databaseBuilder(inContext, TouristDatabase::class.java, kFileName)
-				.addMigrations(kMigration1To2)
+				.addMigrations(kMigration1To2, kMigration2To3)
 				.build()
 	}
 }

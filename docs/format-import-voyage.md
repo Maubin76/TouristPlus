@@ -37,6 +37,7 @@ Le type de séjour n'est pas demandé : il découle des dates (1 jour : journée
 | Clé | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `nom` | texte | oui | Nom du lieu. |
+| `description` | texte | non | Présentation du lieu, plus détaillée que son nom (histoire, ce qu'on y voit). Affichée sur la fiche du lieu. |
 | `jour` | entier | non | Jour de l'étape : 1 = premier jour du voyage (par défaut : 1). |
 | `date` | date `AAAA-MM-JJ` | non | Remplace `jour` si elle est donnée ; doit être comprise dans le voyage. |
 | `heure` | texte `HH:MM` | non | Heure d'arrivée (« 09:30 »). Sans heure, l'étape suit l'ordre du fichier. |
@@ -46,7 +47,7 @@ Le type de séjour n'est pas demandé : il découle des dates (1 jour : journée
 | `adresse` | texte | non | Adresse du lieu. |
 | `latitude`, `longitude` | nombres | non | Position sur la carte, toujours ensemble (degrés décimaux, WGS 84). |
 | `billetNecessaire` | booléen | non | `true` si le lieu demande un billet (rappel sur la frise). |
-| `notes` | texte | non | Notes libres. |
+| `notes` | texte | non | Pense-bête personnel (horaires, tarifs, conseils), affiché sur la fiche du lieu. |
 | `piecesJointes` | tableau d'objets | non | Billets et documents, voir ci-dessous. |
 
 Dans une journée, les étapes sont triées par heure, puis dans l'ordre du fichier pour celles sans heure.
@@ -115,6 +116,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 1,
       "nom": "Praça do Comércio",
+      "description": "Grande place royale ouverte sur le Tage, au bout de la Rua Augusta et de son arc de triomphe.",
       "heure": "16:00",
       "duree": 60,
       "categorie": "monument",
@@ -126,6 +128,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 1,
       "nom": "Cervejaria Ramiro",
+      "description": "Brasserie de fruits de mer réputée, institution lisboète depuis 1956.",
       "heure": "20:00",
       "duree": 90,
       "categorie": "restaurant",
@@ -138,6 +141,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Pastéis de Belém",
+      "description": "La pâtisserie historique des pastéis de nata, servis tièdes avec cannelle et sucre glace depuis 1837.",
       "heure": "09:30",
       "duree": 45,
       "categorie": "cafe",
@@ -149,6 +153,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Mosteiro dos Jerónimos",
+      "description": "Monastère manuélin du XVIe siècle, classé au patrimoine mondial de l'UNESCO, où repose Vasco de Gama.",
       "heure": "10:30",
       "duree": 90,
       "categorie": "monument",
@@ -161,6 +166,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Tour de Belém",
+      "description": "Tour fortifiée du XVIe siècle au bord du Tage, symbole des Grandes Découvertes.",
       "heure": "12:15",
       "duree": 45,
       "categorie": "monument",
@@ -173,6 +179,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Time Out Market",
+      "description": "Halle du marché de la Ribeira réunissant des comptoirs de chefs et de producteurs locaux.",
       "heure": "13:45",
       "duree": 75,
       "categorie": "restaurant",
@@ -184,6 +191,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Musée Calouste Gulbenkian",
+      "description": "Collection d'art de l'Égypte antique aux bijoux de Lalique, réunie par Calouste Gulbenkian, au milieu d'un jardin moderniste.",
       "heure": "15:30",
       "duree": 120,
       "categorie": "musee",
@@ -197,6 +205,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "jour": 2,
       "nom": "Miradouro da Graça",
+      "description": "Belvédère sur le château, la Baixa et le Tage, idéal au coucher du soleil.",
       "heure": "18:00",
       "duree": 45,
       "categorie": "point_de_vue",
@@ -208,6 +217,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "date": "2027-03-14",
       "nom": "Castelo de São Jorge",
+      "description": "Château mauresque qui domine la ville : remparts, jardins et vue panoramique.",
       "heure": "10:00",
       "duree": 120,
       "categorie": "monument",
@@ -220,6 +230,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
     {
       "date": "2027-03-14",
       "nom": "LX Factory",
+      "description": "Ancien complexe industriel reconverti en quartier créatif, au pied du pont du 25-Avril.",
       "heure": "13:00",
       "duree": 90,
       "categorie": "shopping",
@@ -227,7 +238,7 @@ L'import est refusé tant qu'il reste une erreur ; chaque erreur indique son emp
       "adresse": "R. Rodrigues de Faria 103, 1300-501 Lisboa",
       "latitude": 38.7037,
       "longitude": -9.1784,
-      "notes": "Ancienne usine : boutiques, librairie et cafés, ouverte le dimanche."
+      "notes": "Ouvert le dimanche ; la librairie Ler Devagar vaut le détour."
     }
   ],
   "valise": [

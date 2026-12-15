@@ -1,5 +1,6 @@
 package com.touristplus.app.ui.map
 
+import android.graphics.PointF
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,10 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,8 +50,8 @@ import com.touristplus.app.ui.theme.Tourist
 import com.touristplus.app.ui.theme.TouristIcons
 import com.touristplus.app.ui.trip.SearchState
 import com.touristplus.app.ui.trip.TripViewModel
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 
 /** Hauteur du repère fixe (tête de 28 dp et pointe), dont la pointe marque le centre de la carte. */
 private val kCenterPinHeight = 48.dp
@@ -78,7 +82,7 @@ class PickerActions(
 )
 
 /**
- * Choix de la position d'un lieu du voyage [inTripId] : carte plein écran au style clair qui se déplace sous
+ * Choix de la position d'un lieu du voyage [inTripId] : carte plein écran au style des maquettes qui se déplace sous
  * un repère fixe, bouton retour et recherche en haut, « Placer le lieu ici » en bas. Cadrage de départ :
  * la position ([inLatitude], [inLongitude]) si elle est donnée, sinon les lieux du voyage, sinon la ville.
  * [inPicked] reçoit la latitude et la longitude du centre de la carte.
@@ -100,43 +104,38 @@ fun LocationPickerScreen(
 	val vDensity = LocalDensity.current
 	val vStatusBar = WindowInsets.statusBars.getTop(vDensity)
 	val vNavigationBar = WindowInsets.navigationBars.getBottom(vDensity)
-	var vMapView by remember { mutableStateOf<MapView?>(null) }
+	val vDark = Tourist.colors.background.luminance() < 0.5f
+	var vMap by remember { mutableStateOf<MapLibreMap?>(null) }
+	var vMapSize by remember { mutableStateOf(IntSize.Zero) }
 	var vQuery by rememberSaveable { mutableStateOf("") }
 	var vFramed by remember { mutableStateOf(false) }
 
 	// Cadrage de départ : position du lieu, sinon lieux placés du voyage, sinon centre de la ville.
-	LaunchedEffect(vMapView, vState.trip, vState.places) {
-		val vView = vMapView ?: return@LaunchedEffect
+	LaunchedEffect(vMap, vState.trip, vState.places) {
+		val vReady = vMap ?: return@LaunchedEffect
 		if (vFramed) return@LaunchedEffect
 		if (inLatitude != null && inLongitude != null) {
-			vView.centerOn(GeoPoint(inLatitude, inLongitude), kPlaceZoom)
+			vReady.centerOn(LatLng(inLatitude, inLongitude), kPlaceZoom)
 			vFramed = true
 			return@LaunchedEffect
 		}
 		val vTrip = vState.trip ?: return@LaunchedEffect
 		val vPoints = vState.places.mapNotNull { vPlace ->
-			vPlace.latitude?.let { vLat -> vPlace.longitude?.let { GeoPoint(vLat, it) } }
+			vPlace.latitude?.let { vLat -> vPlace.longitude?.let { LatLng(vLat, it) } }
 		}
 		val vTop = vStatusBar + with(vDensity) { kPickerTop.roundToPx() }
 		val vBottom = vNavigationBar + with(vDensity) { kPickerBottom.roundToPx() }
 		when {
 			vPoints.isNotEmpty() -> {
-				vView.frame(vPoints, vTop, vBottom)
+				vReady.frame(vPoints, vTop, vBottom, with(vDensity) { 48.dp.roundToPx() })
 				vFramed = true
 			}
 			vTrip.centerLatitude != null && vTrip.centerLongitude != null -> {
-				vView.centerOn(GeoPoint(vTrip.centerLatitude, vTrip.centerLongitude), kCityZoom)
+				vReady.centerOn(LatLng(vTrip.centerLatitude, vTrip.centerLongitude), kCityZoom)
 				vFramed = true
 			}
 			else -> vModel.locateCity()
 		}
-	}
-
-	// Style clair des maquettes et mention des contributeurs au-dessus du bouton du bas.
-	LaunchedEffect(vMapView, vNavigationBar) {
-		val vView = vMapView ?: return@LaunchedEffect
-		vView.applyLightStyle(true)
-		vView.placeCopyright(with(vDensity) { 12.dp.roundToPx() }, vNavigationBar + with(vDensity) { (kPickerBottom + 8.dp).roundToPx() })
 	}
 
 	BackHandler(enabled = vSearch.results != null) { vModel.clearSearch() }
@@ -151,16 +150,32 @@ fun LocationPickerScreen(
 			onPickResult = { vResult ->
 				vModel.clearSearch()
 				vQuery = ""
-				vMapView?.controller?.animateTo(GeoPoint(vResult.latitude, vResult.longitude), kPlaceZoom, null)
+				vMap?.centerOn(LatLng(vResult.latitude, vResult.longitude), kPlaceZoom, inAnimate = true)
 			},
 			onClearSearch = {
 				vModel.clearSearch()
 				vQuery = ""
 			},
-			onPlace = { vMapView?.mapCenter?.let { inPicked(it.latitude, it.longitude) } },
+			onPlace = {
+				// Point sous la pointe du repère fixe, au centre de la vue (la caméra peut avoir des marges).
+				vMap?.projection?.fromScreenLocation(PointF(vMapSize.width / 2f, vMapSize.height / 2f))?.let { inPicked(it.latitude, it.longitude) }
+			},
 		),
 	) { vModifier ->
-		OsmMap(modifier = vModifier, inCreated = { vMapView = it })
+		Box(vModifier.onSizeChanged { vMapSize = it }) {
+			TouristMap(
+				inStyleUri = mapStyleUri(vDark, inSimple = true),
+				modifier = Modifier.fillMaxSize(),
+				onMapReady = { vMap = it },
+			)
+			// Mention des sources (licence des données), au-dessus du bouton du bas.
+			MapAttribution(
+				Modifier
+					.align(Alignment.BottomStart)
+					.navigationBarsPadding()
+					.padding(start = 12.dp, bottom = kPickerBottom + 8.dp),
+			)
+		}
 	}
 }
 

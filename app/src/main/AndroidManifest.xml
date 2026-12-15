@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Manifeste de TouristPlus : Internet et état du réseau pour les tuiles de la carte (OpenStreetMap)
      et la recherche d'adresses ; position (facultative) pour le bouton « Ma position » de la carte.
-     Les billets et photos sont copiés dans l'application : aucune permission de stockage. -->
+     Installation des mises à jour téléchargées depuis les releases GitHub (autorisation donnée par
+     l'utilisateur). Les billets et photos sont copiés dans l'application : aucune permission de stockage. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
 	<application
 		android:name=".TouristPlusApplication"
@@ -26,6 +28,14 @@
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
 		</activity>
+		<!-- Résultat de l'installeur du système pour une mise à jour. -->
+		<receiver
+			android:name=".update.UpdateInstallReceiver"
+			android:exported="false">
+			<intent-filter>
+				<action android:name="com.touristplus.app.action.INSTALL_STATUS" />
+			</intent-filter>
+		</receiver>
 		<!-- Photos prises avec l'appareil et billets partagés avec d'autres applications. -->
 		<provider
 			android:name="androidx.core.content.FileProvider"

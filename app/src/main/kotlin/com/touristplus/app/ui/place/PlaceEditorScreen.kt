@@ -128,7 +128,7 @@ data class PlaceEditorActions(
 
 /**
  * Création ou modification d'une étape (hors maquette, dans le langage visuel de « Nouveau voyage ») :
- * nom, catégorie, jour, heure d'arrivée, durée, moyen de transport, adresse et position, billet, notes.
+ * nom, description, catégorie, jour, heure d'arrivée, durée, moyen de transport, adresse et position, billet, notes.
  * Les pièces jointes se gèrent sur la fiche lieu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -312,6 +312,15 @@ fun PlaceEditorContent(
 					inCapitalization = KeyboardCapitalization.Sentences,
 				)
 			}
+			EditorField("Description", inHint = "(facultatif)") {
+				MultilineField(
+					inValue = inPlace.description,
+					onValueChange = { vDescription -> vEdit { it.copy(description = vDescription) } },
+					inLabel = "Description",
+					inPlaceholder = "Ce qu'on y voit, son histoire, pourquoi y aller…",
+					inMinLines = 3,
+				)
+			}
 			EditorField("Catégorie") {
 				ChipFlow {
 					PlaceCategory.entries.forEach { vCategory ->
@@ -355,7 +364,13 @@ fun PlaceEditorContent(
 				)
 			}
 			EditorField("Notes", inHint = "(facultatif)") {
-				NotesField(inPlace.notes, onValueChange = { vNotes -> vEdit { it.copy(notes = vNotes) } })
+				MultilineField(
+					inValue = inPlace.notes,
+					onValueChange = { vNotes -> vEdit { it.copy(notes = vNotes) } },
+					inLabel = "Notes",
+					inPlaceholder = "Horaires, tarifs, à ne pas manquer…",
+					inMinLines = 4,
+				)
 			}
 		}
 		Box(
@@ -531,13 +546,16 @@ private fun AddressSection(
 }
 
 /**
- * Champ de notes sur plusieurs lignes, dans le style des champs (rayon 14 dp, bordure de 1,5 dp, bleue une
- * fois actif), le texte commençant en haut.
+ * Champ de texte sur plusieurs lignes (description, notes), dans le style des champs (rayon 14 dp, bordure
+ * de 1,5 dp, bleue une fois actif), le texte commençant en haut ; [inLabel] est lu par TalkBack.
  */
 @Composable
-private fun NotesField(
+private fun MultilineField(
 	inValue: String,
 	onValueChange: (String) -> Unit,
+	inLabel: String,
+	inPlaceholder: String,
+	inMinLines: Int,
 ) {
 	val vColors = Tourist.colors
 	val vInteraction = remember { MutableInteractionSource() }
@@ -553,11 +571,11 @@ private fun NotesField(
 		value = inValue,
 		onValueChange = onValueChange,
 		textStyle = vStyle,
-		minLines = 4,
+		minLines = inMinLines,
 		cursorBrush = SolidColor(vColors.brand),
 		interactionSource = vInteraction,
 		keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-		modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Notes" },
+		modifier = Modifier.fillMaxWidth().semantics { contentDescription = inLabel },
 		decorationBox = { vInner ->
 			Box(
 				Modifier
@@ -568,7 +586,7 @@ private fun NotesField(
 					.padding(14.dp),
 			) {
 				if (inValue.isEmpty()) {
-					Text("Horaires, tarifs, à ne pas manquer…", style = vStyle, color = vColors.muted)
+					Text(inPlaceholder, style = vStyle, color = vColors.muted)
 				}
 				vInner()
 			}

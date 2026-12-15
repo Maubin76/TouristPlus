@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -52,8 +53,11 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -75,6 +79,7 @@ import com.touristplus.app.ui.components.InfoTile
 import com.touristplus.app.ui.components.PrimaryButton
 import com.touristplus.app.ui.components.SectionHeader
 import com.touristplus.app.ui.components.SmallActionPill
+import com.touristplus.app.ui.components.TextLink
 import com.touristplus.app.ui.components.TonalButton
 import com.touristplus.app.ui.components.attachmentMeta
 import com.touristplus.app.ui.components.icon
@@ -302,6 +307,7 @@ fun PlaceDetailContent(
 					}
 					AttachButton(onClick = onAdd)
 				}
+				if (inPlace.notes.isNotBlank()) PlaceNotes(inPlace.notes)
 			}
 		}
 		DetailActionBar(inAttachments, onShowOnMap, onOpenAttachment, onAdd)
@@ -375,7 +381,8 @@ private fun PlaceHero(
 }
 
 /**
- * Catégorie, nom (2 lignes au plus) et adresse du lieu (masquée si elle est vide).
+ * Catégorie, nom (2 lignes au plus), adresse du lieu (masquée si elle est vide) et description (repliée
+ * au-delà de [kDescriptionLines] lignes, « Lire la suite »).
  */
 @Composable
 private fun PlaceIdentity(inPlace: Place) {
@@ -402,6 +409,64 @@ private fun PlaceIdentity(inPlace: Place) {
 				)
 			}
 		}
+		if (inPlace.description.isNotBlank()) {
+			PlaceDescription(inPlace.description, Modifier.padding(top = 4.dp))
+		}
+	}
+}
+
+/** Nombre de lignes de la description affichées avant « Lire la suite ». */
+private const val kDescriptionLines = 5
+
+/**
+ * Description du lieu en texte courant ; au-delà de [kDescriptionLines] lignes, elle se replie et un lien
+ * « Lire la suite » / « Réduire » la déplie.
+ */
+@Composable
+private fun PlaceDescription(
+	inText: String,
+	modifier: Modifier = Modifier,
+) {
+	val vColors = Tourist.colors
+	var vExpanded by rememberSaveable(inText) { mutableStateOf(false) }
+	val vStyle = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontFamily = MaterialTheme.typography.bodyMedium.fontFamily, color = vColors.ink)
+	val vMeasurer = rememberTextMeasurer()
+	BoxWithConstraints(modifier) {
+		// Mesure avant affichage : le lien « Lire la suite » apparaît dès la première image si le texte déborde.
+		val vWidth = constraints.maxWidth
+		val vOverflows = remember(inText, vWidth, vStyle) {
+			vMeasurer.measure(inText, vStyle, constraints = Constraints(maxWidth = vWidth)).lineCount > kDescriptionLines
+		}
+		Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			Text(
+				inText,
+				style = vStyle,
+				maxLines = if (vExpanded) Int.MAX_VALUE else kDescriptionLines,
+				overflow = TextOverflow.Ellipsis,
+			)
+			if (vOverflows) {
+				TextLink(if (vExpanded) "Réduire" else "Lire la suite", onClick = { vExpanded = !vExpanded })
+			}
+		}
+	}
+}
+
+/**
+ * Notes personnelles de l'étape (horaires, tarifs…), dans une carte blanche.
+ */
+@Composable
+private fun PlaceNotes(inNotes: String) {
+	val vColors = Tourist.colors
+	Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+		SectionHeader("Notes", inSize = 17f)
+		Text(
+			inNotes,
+			fontSize = 14.sp,
+			lineHeight = 20.sp,
+			fontFamily = MaterialTheme.typography.bodyMedium.fontFamily,
+			color = vColors.ink,
+			modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(vColors.surface).padding(14.dp),
+		)
 	}
 }
 

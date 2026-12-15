@@ -1,13 +1,12 @@
 package com.touristplus.app.ui.map
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.DashPathEffect
-import android.graphics.Paint
-import android.graphics.drawable.BitmapDrawable
+import android.location.LocationManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -53,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -90,15 +90,9 @@ import com.touristplus.app.ui.theme.Tourist
 import com.touristplus.app.ui.theme.TouristIcons
 import com.touristplus.app.ui.trip.SearchState
 import com.touristplus.app.ui.trip.TripViewModel
-import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.MapEventsOverlay
-import org.osmdroid.views.overlay.Marker
-import org.osmdroid.views.overlay.Overlay
-import org.osmdroid.views.overlay.Polyline
-import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
-import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.Style
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -116,8 +110,8 @@ private val kTopControlsHeight = 112.dp
 /** Distance de glissement vers le bas au-delà de laquelle le panneau se ferme. */
 private val kDismissDrag = 72.dp
 
-/** Épaisseur du trait du parcours (6.10). */
-private const val kRouteWidthDp = 4f
+/** Marge entre les points cadrés et les bords de la partie visible de la carte. */
+private val kFrameEdge = 48.dp
 
 /** Zoom minimal quand la carte se centre sur l'utilisateur. */
 private const val kMyLocationZoom = 16.0
@@ -148,7 +142,7 @@ data class PendingPlace(
  * @property onPickResult choix d'un résultat de recherche.
  * @property onClearSearch effacement de la recherche.
  * @property onSelectDay choix d'un jour.
- * @property onToggleStyle bascule entre le fond clair et le fond en couleurs.
+ * @property onToggleStyle bascule entre le plan simple des maquettes et le plan détaillé.
  * @property onMyLocation bouton « Ma position ».
  * @property onOpenPlace « Voir la fiche » de l'étape.
  * @property onNavigate « Itinéraire » vers l'étape.
@@ -177,9 +171,9 @@ class MapActions(
 )
 
 /**
- * Carte & parcours du voyage [inTripId] : carte OpenStreetMap plein écran au style clair, points numérotés
- * et parcours du jour choisi (jour partagé avec la frise), recherche pour ajouter un lieu, panneau de
- * l'étape choisie. [inFocusPlaceId] (« Sur la carte » de la fiche) choisit cette étape et centre la carte
+ * Carte & parcours du voyage [inTripId] : carte vectorielle plein écran au style des maquettes, points
+ * numérotés et parcours du jour choisi (jour partagé avec la frise), recherche pour ajouter un lieu, panneau
+ * de l'étape choisie. [inFocusPlaceId] (« Sur la carte » de la fiche) choisit cette étape et centre la carte
  * dessus. [inNewPlace] ouvre la création d'une étape (jour, latitude, longitude, nom, adresse).
  */
 @Composable
@@ -202,29 +196,34 @@ fun MapScreen(
 	val vContext = LocalContext.current
 	val vDensity = LocalDensity.current
 	val vStatusBar = WindowInsets.statusBars.getTop(vDensity)
+	val vDark = Tourist.colors.background.luminance() < 0.5f
 
 	val vTrip = vState.trip
 	val vDayCount = vTrip?.dayCount ?: 1
 	val vDay = (vSelectedDays[inTripId] ?: 0).coerceIn(0, vDayCount - 1)
 	val vEntries = vState.timeline.getOrNull(vDay)?.entries.orEmpty()
 
-	var vMapView by remember { mutableStateOf<MapView?>(null) }
-	var vLight by rememberSaveable { mutableStateOf(true) }
+	var vMap by remember { mutableStateOf<MapLibreMap?>(null) }
+	var vStyle by remember { mutableStateOf<Style?>(null) }
+	var vSimple by rememberSaveable { mutableStateOf(true) }
 	var vQuery by rememberSaveable { mutableStateOf("") }
 	var vPanelHidden by rememberSaveable { mutableStateOf(false) }
 	var vFocusHandled by rememberSaveable { mutableStateOf(inFocusPlaceId == null) }
 	var vFocusCentered by rememberSaveable { mutableStateOf(inFocusPlaceId == null) }
 	var vPending by remember { mutableStateOf<PendingPlace?>(null) }
+	var vMyLocation by remember { mutableStateOf<LatLng?>(null) }
 	var vTopPx by remember { mutableIntStateOf(0) }
 	var vPanelPx by remember { mutableIntStateOf(0) }
-	var vLocationOverlay by remember { mutableStateOf<MyLocationNewOverlay?>(null) }
-	val vRouteOverlays = remember { mutableListOf<Overlay>() }
 	val vPinColors = rememberPinColors()
 	val vPainter = remember(vContext, vPinColors) { MapPinPainter(vContext, vPinColors) }
 
 	// Étape du panneau : celle choisie si elle est de ce jour, sinon la première du jour.
 	val vSelected = if (vPanelHidden) null else vEntries.firstOrNull { it.place.id == vSelectedPlaces[inTripId] } ?: vEntries.firstOrNull()
 	val vHasTicket = vSelected?.let { vEntry -> vState.attachments[vEntry.place.id].orEmpty().any { it.isTicket } } ?: false
+
+	// Bandes du haut et du bas cachées par les commandes posées sur la carte (pixels).
+	val vTopInset = { (if (vTopPx > 0) vTopPx else vStatusBar + with(vDensity) { kTopControlsHeight.roundToPx() }) + with(vDensity) { 8.dp.roundToPx() } }
+	val vBottomInset = { (if (vPanelPx > 0) vPanelPx else with(vDensity) { kPanelHeight.roundToPx() }) + with(vDensity) { 8.dp.roundToPx() } }
 
 	// Centre de la ville cherché une fois le voyage chargé (si la carte ne le connaît pas encore).
 	LaunchedEffect(vTrip != null) {
@@ -244,12 +243,13 @@ fun MapScreen(
 
 	// Cadrage : l'étape demandée, sinon les étapes placées du jour, sinon le centre de la ville.
 	val vDayPoints = vEntries.mapNotNull { vEntry -> vEntry.place.point() }
-	val vCityCenter = vTrip?.let { vValue -> vValue.centerLatitude?.let { vLat -> vValue.centerLongitude?.let { GeoPoint(vLat, it) } } }
-	LaunchedEffect(vMapView, vFocusHandled, vTrip != null, vDay, vDayPoints, vCityCenter) {
-		val vView = vMapView ?: return@LaunchedEffect
+	val vCityCenter = vTrip?.let { vValue -> vValue.centerLatitude?.let { vLat -> vValue.centerLongitude?.let { LatLng(vLat, it) } } }
+	LaunchedEffect(vMap, vFocusHandled, vTrip != null, vDay, vDayPoints, vCityCenter) {
+		val vReady = vMap ?: return@LaunchedEffect
 		if (!vFocusHandled || vTrip == null) return@LaunchedEffect
-		val vTop = (if (vTopPx > 0) vTopPx else vStatusBar + with(vDensity) { kTopControlsHeight.roundToPx() }) + with(vDensity) { 8.dp.roundToPx() }
-		val vBottom = (if (vPanelPx > 0) vPanelPx else with(vDensity) { kPanelHeight.roundToPx() }) + with(vDensity) { 8.dp.roundToPx() }
+		val vTop = vTopInset()
+		val vBottom = vBottomInset()
+		val vEdge = with(vDensity) { kFrameEdge.roundToPx() }
 		if (!vFocusCentered) {
 			val vFocusPlace = vState.places.firstOrNull { it.id == inFocusPlaceId }
 			// Attente du passage au jour de l'étape demandée (le jour choisi arrive par la session).
@@ -257,40 +257,34 @@ fun MapScreen(
 			vFocusCentered = true
 			val vFocusPoint = vFocusPlace?.point()
 			if (vFocusPoint != null) {
-				vView.frame(listOf(vFocusPoint), vTop, vBottom)
+				vReady.frame(listOf(vFocusPoint), vTop, vBottom, vEdge)
 				return@LaunchedEffect
 			}
 		}
 		when {
-			vDayPoints.isNotEmpty() -> vView.frame(vDayPoints, vTop, vBottom)
-			vCityCenter != null -> vView.centerOn(vCityCenter, kCityZoom)
+			vDayPoints.isNotEmpty() -> vReady.frame(vDayPoints, vTop, vBottom, vEdge)
+			vCityCenter != null -> vReady.centerOn(vCityCenter, kCityZoom, vTop, vBottom)
 		}
 	}
 
-	// Style des tuiles : clair et désaturé (maquettes) ou couleurs d'OpenStreetMap.
-	LaunchedEffect(vMapView, vLight) {
-		vMapView?.applyLightStyle(vLight)
-	}
-
-	// Mention des contributeurs d'OpenStreetMap, au-dessus du panneau du bas.
-	LaunchedEffect(vMapView, vPanelPx) {
-		vMapView?.placeCopyright(with(vDensity) { 12.dp.roundToPx() }, vPanelPx + with(vDensity) { 10.dp.roundToPx() })
-	}
-
-	// Points numérotés et parcours du jour, logement, lieu en attente.
+	// Points numérotés et parcours du jour, logement, lieu en attente, position de l'utilisateur.
 	val vSelectedPinId = vSelected?.place?.id
-	val vHome = vTrip?.let { vValue -> vValue.homeLatitude?.let { vLat -> vValue.homeLongitude?.let { GeoPoint(vLat, it) } } }
-	val vCandidate = vPending?.let { GeoPoint(it.latitude, it.longitude) }
+	val vHome = vTrip?.let { vValue -> vValue.homeLatitude?.let { vLat -> vValue.homeLongitude?.let { LatLng(vLat, it) } } }
+	val vCandidate = vPending?.let { LatLng(it.latitude, it.longitude) }
+	LaunchedEffect(vStyle, vEntries, vSelectedPinId, vHome, vCandidate, vMyLocation, vPainter) {
+		val vCurrent = vStyle ?: return@LaunchedEffect
+		val (vLegs, vPins) = dayOverlay(vPainter, vPinColors, vEntries, vSelectedPinId, vHome, vCandidate, vMyLocation)
+		showOverlay(vCurrent, vPinColors.route, vLegs, vPins, vDensity.density)
+	}
+
+	// Toucher d'un point : il devient l'étape choisie.
 	val vOnPin by rememberUpdatedState { vPlaceId: Long ->
 		vSession.selectPlace(inTripId, vPlaceId)
 		vPanelHidden = false
 	}
-	LaunchedEffect(vMapView, vEntries, vSelectedPinId, vHome, vCandidate, vPainter) {
-		vMapView?.drawDay(vRouteOverlays, vPainter, vPinColors.route, vEntries, vSelectedPinId, vHome, vCandidate) { vOnPin(it) }
-	}
 
 	// Appui long sur la carte : lieu à ajouter, avec l'adresse trouvée pour ce point.
-	val vOnLongPress by rememberUpdatedState { vPoint: GeoPoint ->
+	val vOnLongPress by rememberUpdatedState { vPoint: LatLng ->
 		vPending = PendingPlace(vPoint.latitude, vPoint.longitude, "", "", loading = true)
 		vModel.reverse(vPoint.latitude, vPoint.longitude) { vAddress ->
 			// Le lieu en attente a pu être abandonné ou remplacé entre-temps.
@@ -301,32 +295,17 @@ fun MapScreen(
 		}
 	}
 
-	// « Ma position » : affichée par osmdroid une fois l'autorisation donnée, puis carte centrée dessus.
+	// « Ma position » : position actuelle du téléphone (une fois l'autorisation donnée), carte centrée dessus.
 	val vShowMyLocation = {
-		vMapView?.let { vView ->
-			val vOverlay = vLocationOverlay ?: MyLocationNewOverlay(GpsMyLocationProvider(vContext), vView).also { vNew ->
-				val vDot = vPainter.myLocation()
-				vNew.setPersonIcon(vDot)
-				vNew.setDirectionIcon(vDot)
-				vNew.setPersonAnchor(0.5f, 0.5f)
-				vNew.setDirectionAnchor(0.5f, 0.5f)
-				vView.overlays.add(vNew)
-				vLocationOverlay = vNew
-			}
-			vOverlay.enableMyLocation()
-			val vZoom = maxOf(vView.zoomLevelDouble, kMyLocationZoom)
-			val vFix = vOverlay.myLocation
-			if (vFix != null) {
-				vView.controller.animateTo(vFix, vZoom, null)
+		Toast.makeText(vContext, "Recherche de ta position…", Toast.LENGTH_SHORT).show()
+		locateOnce(vContext) { vFound ->
+			if (vFound == null) {
+				Toast.makeText(vContext, "Position introuvable : vérifie que la localisation du téléphone est activée.", Toast.LENGTH_LONG).show()
 			} else {
-				Toast.makeText(vContext, "Recherche de ta position…", Toast.LENGTH_SHORT).show()
-				vOverlay.runOnFirstFix {
-					vView.post { vOverlay.myLocation?.let { vView.controller.animateTo(it, vZoom, null) } }
-				}
+				vMyLocation = vFound
+				vMap?.let { vReady -> vReady.centerOn(vFound, maxOf(vReady.cameraPosition.zoom, kMyLocationZoom), vTopInset(), vBottomInset(), inAnimate = true) }
 			}
-			vView.invalidate()
 		}
-		Unit
 	}
 	val vPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vGrants ->
 		if (vGrants.values.any { it }) {
@@ -346,7 +325,7 @@ fun MapScreen(
 		inHasTicket = vHasTicket,
 		inQuery = vQuery,
 		inSearch = vSearch,
-		inLightStyle = vLight,
+		inSimpleStyle = vSimple,
 		inPending = vPending,
 		inActions = MapActions(
 			onBack = inBack,
@@ -355,8 +334,8 @@ fun MapScreen(
 			onPickResult = { vResult ->
 				vModel.clearSearch()
 				vQuery = ""
-				val vPoint = GeoPoint(vResult.latitude, vResult.longitude)
-				vMapView?.controller?.animateTo(vPoint, maxOf(vMapView?.zoomLevelDouble ?: kPlaceZoom, kPlaceZoom - 1), null)
+				val vPoint = LatLng(vResult.latitude, vResult.longitude)
+				vMap?.let { vReady -> vReady.centerOn(vPoint, maxOf(vReady.cameraPosition.zoom, kPlaceZoom - 1), vTopInset(), vBottomInset(), inAnimate = true) }
 				vPending = PendingPlace(vResult.latitude, vResult.longitude, vResult.name, vResult.address)
 			},
 			onClearSearch = {
@@ -367,7 +346,7 @@ fun MapScreen(
 				vSession.selectDay(inTripId, vIndex)
 				vPanelHidden = false
 			},
-			onToggleStyle = { vLight = !vLight },
+			onToggleStyle = { vSimple = !vSimple },
 			onMyLocation = {
 				val vGranted = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any {
 					ContextCompat.checkSelfPermission(vContext, it) == PackageManager.PERMISSION_GRANTED
@@ -390,31 +369,37 @@ fun MapScreen(
 			onPanelMeasured = { vPanelPx = it },
 		),
 	) { vModifier ->
-		OsmMap(
-			modifier = vModifier,
-			inCreated = { vView ->
-				// Appui long : lieu à ajouter. Placé sous les repères pour qu'ils reçoivent les touchers d'abord.
-				vView.overlays.add(
-					0,
-					MapEventsOverlay(object : MapEventsReceiver {
-						/** Toucher simple : laissé aux autres calques. */
-						override fun singleTapConfirmedHelper(inPoint: GeoPoint?): Boolean = false
-
-						/** Appui long : propose d'ajouter un lieu à ce point. */
-						override fun longPressHelper(inPoint: GeoPoint?): Boolean {
-							inPoint?.let { vOnLongPress(it) }
-							return true
-						}
-					}),
-				)
-				vMapView = vView
-			},
-		)
+		Box(vModifier) {
+			TouristMap(
+				inStyleUri = mapStyleUri(vDark, vSimple),
+				modifier = Modifier.fillMaxSize(),
+				onMapReady = { vReady ->
+					// Toucher d'un point : choix de l'étape. Appui long ailleurs : lieu à ajouter.
+					vReady.addOnMapClickListener { vPoint ->
+						val vPlaceId = vReady.placeAt(vReady.projection.toScreenLocation(vPoint))
+						vPlaceId?.let { vOnPin(it) }
+						vPlaceId != null
+					}
+					vReady.addOnMapLongClickListener { vPoint ->
+						vOnLongPress(vPoint)
+						true
+					}
+					vMap = vReady
+				},
+				onStyleLoaded = { vStyle = it },
+			)
+			// Mention des sources (licence des données), au-dessus du panneau du bas.
+			MapAttribution(
+				Modifier
+					.align(Alignment.BottomStart)
+					.padding(start = 12.dp, bottom = with(vDensity) { vPanelPx.toDp() } + 10.dp),
+			)
+		}
 	}
 }
 
 /**
- * Écran « Carte & parcours » sans état : la carte [inMap] (vue osmdroid, ou fausse carte des aperçus) en
+ * Écran « Carte & parcours » sans état : la carte [inMap] (carte MapLibre, ou fausse carte des aperçus) en
  * plein écran, le retour, la recherche, les puces de jour et les boutons de carte en haut, le panneau de
  * l'étape [inSelected] en bas (ou « Aucune étape ce jour » si [inEntries] est vide), et la confirmation
  * du lieu en attente [inPending].
@@ -428,7 +413,7 @@ fun MapContent(
 	inHasTicket: Boolean,
 	inQuery: String,
 	inSearch: SearchState,
-	inLightStyle: Boolean,
+	inSimpleStyle: Boolean,
 	modifier: Modifier = Modifier,
 	inPending: PendingPlace? = null,
 	inActions: MapActions = MapActions(),
@@ -515,7 +500,7 @@ fun MapContent(
 						TouristIcons.Layers,
 						"Fond de carte",
 						inActions.onToggleStyle,
-						inState = if (inLightStyle) "Carte claire" else "Carte en couleurs",
+						inState = if (inSimpleStyle) "Plan simple" else "Plan détaillé",
 					)
 					MapSquareButton(TouristIcons.MyLocation, "Ma position", inActions.onMyLocation, inTint = vColors.brandStrong)
 				}
@@ -723,84 +708,68 @@ private val TravelMode.mapPhrase: String
 /**
  * Position du lieu sur la carte, ou null s'il n'y est pas placé.
  */
-private fun Place.point(): GeoPoint? = if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null
+private fun Place.point(): LatLng? = if (latitude != null && longitude != null) LatLng(latitude, longitude) else null
 
 /**
- * Remplace les calques du jour ([inPrevious], mis à jour) par : le parcours (trait plein de 4 dp pour la
- * marche, pointillé de points ronds pour les transports) entre les étapes placées [inEntries], les liaisons
- * pointillées avec le logement [inHome], le logement, les points numérotés (le point [inSelectedId] en
- * dernier, avec son étiquette) et le lieu en attente [inCandidate]. Toucher un point appelle [onSelect].
+ * Calques du jour : le parcours (trait plein pour la marche, pointillé pour les transports) entre les étapes
+ * placées [inEntries], les liaisons pointillées avec le logement [inHome], puis les pastilles dans l'ordre
+ * d'empilement : logement, points numérotés, point choisi [inSelectedId] avec son étiquette, lieu en attente
+ * [inCandidate] et position de l'utilisateur [inMyLocation].
  */
-private fun MapView.drawDay(
-	inPrevious: MutableList<Overlay>,
+private fun dayOverlay(
 	inPainter: MapPinPainter,
-	inRouteColor: Int,
+	inColors: PinColors,
 	inEntries: List<TimelineEntry>,
 	inSelectedId: Long?,
-	inHome: GeoPoint?,
-	inCandidate: GeoPoint?,
-	onSelect: (Long) -> Unit,
-) {
-	overlays.removeAll(inPrevious)
-	inPrevious.clear()
-	val vWidth = kRouteWidthDp * resources.displayMetrics.density
+	inHome: LatLng?,
+	inCandidate: LatLng?,
+	inMyLocation: LatLng?,
+): Pair<List<MapLeg>, List<MapPin>> {
+	// Les images portent les couleurs du thème : leur nom en dépend, pour ne pas reprendre celles d'un autre thème.
+	val vPrefix = "tp-${inColors.hashCode()}-"
 	val vLocated = inEntries.mapNotNull { vEntry -> vEntry.place.point()?.let { vEntry to it } }
-
-	/** Trait du parcours entre [inFrom] et [inTo], pointillé si [inDotted]. */
-	fun leg(
-		inFrom: GeoPoint,
-		inTo: GeoPoint,
-		inDotted: Boolean,
-	) {
-		val vLine = Polyline(this, true)
-		vLine.setPoints(listOf(inFrom, inTo))
-		vLine.outlinePaint.apply {
-			color = inRouteColor
-			strokeWidth = vWidth
-			strokeCap = Paint.Cap.ROUND
-			strokeJoin = Paint.Join.ROUND
-			isAntiAlias = true
-			pathEffect = if (inDotted) DashPathEffect(floatArrayOf(vWidth / 4f, vWidth * 9f / 4f), 0f) else null
+	val vLegs = buildList {
+		vLocated.zipWithNext { vFrom, vTo -> add(MapLeg(vFrom.second, vTo.second, vTo.first.place.travelMode != TravelMode.WALK)) }
+		if (inHome != null && vLocated.isNotEmpty()) {
+			add(MapLeg(inHome, vLocated.first().second, true))
+			if (vLocated.size > 1) add(MapLeg(vLocated.last().second, inHome, true))
 		}
-		vLine.setInfoWindow(null)
-		vLine.setOnClickListener { _, _, _ -> false }
-		inPrevious.add(vLine)
 	}
-
-	/** Repère [inPin] posé en [inPoint], [onTap] appelé au toucher (null : toucher laissé à la carte). */
-	fun marker(
-		inPoint: GeoPoint,
-		inPin: PinBitmap,
-		onTap: (() -> Unit)?,
-	) {
-		val vMarker = Marker(this)
-		vMarker.position = inPoint
-		vMarker.icon = BitmapDrawable(resources, inPin.bitmap)
-		vMarker.setAnchor(inPin.anchorX, inPin.anchorY)
-		vMarker.setInfoWindow(null)
-		vMarker.setPanToView(false)
-		vMarker.setOnMarkerClickListener { _, _ ->
-			onTap?.invoke()
-			onTap != null
+	val vPins = buildList {
+		if (inHome != null && vLocated.isNotEmpty()) add(MapPin(inHome, inPainter.home(), vPrefix + "home"))
+		vLocated.filter { it.first.place.id != inSelectedId }.forEach { (vEntry, vPoint) ->
+			add(MapPin(vPoint, inPainter.stop(vEntry.number), vPrefix + "stop-${vEntry.number}", vEntry.place.id))
 		}
-		inPrevious.add(vMarker)
+		vLocated.firstOrNull { it.first.place.id == inSelectedId }?.let { (vEntry, vPoint) ->
+			val vLabel = shortPlaceName(vEntry.place.name)
+			add(MapPin(vPoint, inPainter.selected(vEntry.number, vLabel), vPrefix + "selected-${vEntry.number}-$vLabel", vEntry.place.id))
+		}
+		if (inCandidate != null) add(MapPin(inCandidate, inPainter.candidate(), vPrefix + "candidate"))
+		if (inMyLocation != null) add(MapPin(inMyLocation, PinBitmap(inPainter.myLocation(), 0.5f, 0.5f), vPrefix + "me"))
 	}
+	return vLegs to vPins
+}
 
-	vLocated.zipWithNext { vFrom, vTo -> leg(vFrom.second, vTo.second, vTo.first.place.travelMode != TravelMode.WALK) }
-	if (inHome != null && vLocated.isNotEmpty()) {
-		leg(inHome, vLocated.first().second, true)
-		if (vLocated.size > 1) leg(vLocated.last().second, inHome, true)
-		marker(inHome, inPainter.home(), null)
+/**
+ * Cherche une fois la position actuelle du téléphone (localisation combinée, sinon GPS, sinon réseau) et la
+ * passe à [onFound], ou null si la localisation est coupée ou n'a rien trouvé. L'autorisation de
+ * localisation doit avoir été vérifiée avant.
+ */
+@SuppressLint("MissingPermission")
+private fun locateOnce(
+	inContext: Context,
+	onFound: (LatLng?) -> Unit,
+) {
+	val vManager = inContext.getSystemService(LocationManager::class.java)
+	val vProvider = listOf(LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+		.firstOrNull { vName -> vManager.allProviders.contains(vName) && vManager.isProviderEnabled(vName) }
+	if (vProvider == null) {
+		onFound(null)
+		return
 	}
-	vLocated.filter { it.first.place.id != inSelectedId }.forEach { (vEntry, vPoint) ->
-		marker(vPoint, inPainter.stop(vEntry.number)) { onSelect(vEntry.place.id) }
+	vManager.getCurrentLocation(vProvider, null, ContextCompat.getMainExecutor(inContext)) { vLocation ->
+		onFound(vLocation?.let { LatLng(it.latitude, it.longitude) })
 	}
-	vLocated.firstOrNull { it.first.place.id == inSelectedId }?.let { (vEntry, vPoint) ->
-		marker(vPoint, inPainter.selected(vEntry.number, shortPlaceName(vEntry.place.name))) { onSelect(vEntry.place.id) }
-	}
-	if (inCandidate != null) marker(inCandidate, inPainter.candidate(), null)
-	overlays.addAll(inPrevious)
-	invalidate()
 }
 
 /**
